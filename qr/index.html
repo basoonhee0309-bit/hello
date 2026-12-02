@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR 사진 받기 💌</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">💌 QR 사진 받기</div>
+  <p class="tag">앱도 가입도 없이, QR만 찍으면 사진이 나에게 도착해요 🌸</p>
+
+  <section id="vStart" class="card center">
+    <span class="sticker">📷</span>
+    <h2>사진을 받아볼까요?</h2>
+    <p>버튼을 누르면 30분 동안 쓸 수 있는 QR이 만들어져요.<br>보내는 사람이 QR을 찍고 사진을 고르면 여기로 도착해요.</p>
+    <button id="startBtn" class="btn big">✨ 사진 받기</button>
+    <p id="startErr" class="bad small"></p>
+    <p class="small">사진은 서버에 최대 30분만 머물고, 종료하거나 시간이 지나면 지워져요.</p>
+  </section>
+
+  <section id="vSession" class="hide">
+    <div class="card center">
+      <span class="sticker">🎀</span>
+      <div class="steps" id="steps"></div>
+      <div class="qrbox" id="qrBox"></div>
+      <p class="small">보내는 사람은 휴대전화 카메라로 QR을 찍어주세요</p>
+      <div class="linkbox"><input id="linkInput" readonly><button id="copyBtn" class="btn soft">링크 복사</button></div>
+      <p style="margin:14px 0 0">남은 시간 <span class="timer" id="timer">30:00</span></p>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button id="closeBtn" class="btn warn">세션 종료</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2 style="margin:0">받은 사진 <span id="count" class="pill">0장</span></h2>
+        <div class="row">
+          <button id="zipBtn" class="btn soft" disabled>전체 다운로드</button>
+          <button id="delAllBtn" class="btn warn" disabled>전체 삭제</button>
+        </div>
+      </div>
+      <div id="grid" class="grid" style="margin-top:14px"></div>
+      <div id="empty" class="empty">🖼️ 아직 도착한 사진이 없어요</div>
+    </div>
+  </section>
+
+  <section id="vEnd" class="card notice hide">
+    <div class="big">🌙</div>
+    <h2 id="endTitle">세션이 끝났어요</h2>
+    <p id="endMsg">받은 사진은 모두 지워졌어요. 필요하면 새 QR을 만들어 주세요.</p>
+    <button id="againBtn" class="btn big">✨ 새 QR 만들기</button>
+  </section>
+</div>
+<script src="js/lib/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/receive.js"></script>
+</body>
+</html>

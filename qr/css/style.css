@@ -1,0 +1,54 @@
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
+:root { --pink: #ff7eb6; --pink-d: #e75a9a; --pink-l: #ffe3ef; --pink-xl: #fff3f8; --ink: #5b2b44; --mint: #7fd8b8; --warn: #e4577a; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font-family: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-size: 17px; line-height: 1.5;
+  background: radial-gradient(circle at 12px 12px, #ffd0e4 3px, transparent 4px) 0 0 / 36px 36px, linear-gradient(160deg, #fff0f6, #ffdceb);
+}
+.wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 60px; }
+.logo { text-align: center; font-size: 30px; margin: 6px 0 2px; color: var(--pink-d); text-shadow: 2px 2px 0 #fff; }
+.tag { text-align: center; margin: 0 0 18px; opacity: .8; }
+.card { background: #fff; border: 3px solid var(--pink-l); border-radius: 28px; padding: 20px; margin: 14px 0; box-shadow: 0 6px 0 #ffc4dc; position: relative; }
+.card h2 { margin: 0 0 8px; font-size: 21px; font-weight: normal; }
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; color: #fff; background: var(--pink);
+  padding: 12px 22px; border-radius: 999px; box-shadow: 0 4px 0 var(--pink-d); transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pink-d); }
+.btn.big { width: 100%; font-size: 20px; padding: 16px; }
+.btn.soft { background: var(--pink-l); color: var(--pink-d); box-shadow: 0 4px 0 #ffb9d5; }
+.btn.warn { background: #fff; color: var(--warn); box-shadow: 0 4px 0 #ffc4d2; border: 2px solid #ffc4d2; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.between { justify-content: space-between; }
+.center { text-align: center; }
+.hide { display: none !important; }
+.qrbox { background: #fff; border: 4px dashed var(--pink); border-radius: 24px; padding: 14px; width: max-content; max-width: 100%; margin: 6px auto 12px; }
+.qrbox canvas, .qrbox img { display: block; width: 240px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.linkbox { display: flex; gap: 8px; }
+.linkbox input { flex: 1; min-width: 0; border: 2px solid var(--pink-l); border-radius: 999px; padding: 10px 14px; font: inherit; color: var(--ink); background: var(--pink-xl); }
+.pill { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--pink-l); color: var(--pink-d); }
+.pill.ok { background: #dcf8ee; color: #2c8f6c; }
+.steps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 6px 0 4px; }
+.steps .pill { opacity: .45; } .steps .pill.on { opacity: 1; background: var(--pink); color: #fff; }
+.timer { font-size: 30px; color: var(--pink-d); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.ph { background: var(--pink-xl); border: 2px solid var(--pink-l); border-radius: 20px; padding: 8px; text-align: center; overflow: hidden; }
+.ph .img { height: 110px; border-radius: 14px; background: #ffe9f2 center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.ph .nm { font-size: 14px; margin: 6px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph .meta { font-size: 13px; opacity: .75; }
+.ph .acts { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+.ph .acts .btn { padding: 5px 12px; font-size: 14px; box-shadow: 0 3px 0 var(--pink-d); }
+.ph .acts .btn.warn { box-shadow: 0 3px 0 #ffc4d2; }
+.bar { height: 8px; border-radius: 99px; background: var(--pink-l); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .2s; }
+.bad { color: var(--warn); }
+.empty { text-align: center; padding: 18px 0; opacity: .75; }
+.notice { text-align: center; padding: 26px 10px; }
+.notice .big { font-size: 46px; }
+.small { font-size: 14px; opacity: .75; }
+.pick { display: block; text-align: center; border: 3px dashed var(--pink); border-radius: 24px; padding: 22px; background: var(--pink-xl); cursor: pointer; }
+.pick input { display: none; }
+.sticker { position: absolute; top: -14px; right: 14px; font-size: 28px; transform: rotate(12deg); }

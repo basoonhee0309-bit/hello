@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사진 보내기 📷</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">📷 사진 보내기</div>
+  <p class="tag">고른 사진이 그대로 상대방에게 도착해요 💗</p>
+
+  <section id="vLoading" class="card notice"><div class="big">⏳</div><p>연결하는 중이에요…</p></section>
+
+  <section id="vError" class="card notice hide">
+    <div class="big">🥲</div>
+    <h2>보낼 수 없어요</h2>
+    <p id="errMsg"></p>
+  </section>
+
+  <section id="vMain" class="hide">
+    <div class="card">
+      <span class="sticker">💌</span>
+      <h2>사진을 골라주세요</h2>
+      <label class="pick">
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <div style="font-size:38px">🌷</div>
+        <div id="pickTxt">눌러서 사진 선택하기</div>
+      </label>
+      <p class="small center" style="margin:8px 0 0">남은 시간 <b id="timer">30:00</b> · 한 장 15MB, 최대 50장</p>
+    </div>
+
+    <div class="card" id="listCard">
+      <div class="row between">
+        <h2 style="margin:0">선택한 사진 <span id="count" class="pill">0장</span></h2>
+        <button id="clearBtn" class="btn soft" style="padding:6px 14px">모두 지우기</button>
+      </div>
+      <div id="grid" class="grid" style="margin-top:14px"></div>
+      <div id="empty" class="empty">아직 고른 사진이 없어요</div>
+      <p id="sendMsg" class="center small" role="status"></p>
+      <div class="row" style="margin-top:8px">
+        <button id="sendBtn" class="btn big" style="flex:1">💌 보내기</button>
+        <button id="cancelBtn" class="btn warn hide">전송 취소</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/send.js"></script>
+</body>
+</html>
