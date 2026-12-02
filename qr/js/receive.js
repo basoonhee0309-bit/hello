@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var K = { rt: "qr.rt", st: "qr.st" };
   var rt = sessionStorage.getItem(K.rt), st = sessionStorage.getItem(K.st);
-  var deadline = 0, pollT = null, tickT = null, files = {}, busy = false, queue = [], loading = false, lastStatus = "";
+  var pollT = null, tickT = null, files = {}, busy = false, queue = [], loading = false, lastStatus = "";
 
   function show(v) { ["vStart", "vSession", "vEnd"].forEach(function (x) { $(x).classList.toggle("hide", x !== v); }); }
   function stopAll() { clearInterval(pollT); clearInterval(tickT); pollT = tickT = null; }
@@ -19,20 +19,16 @@
     $("qrBox").innerHTML = q.createImgTag(6, 0); $("linkInput").value = link();
   }
 
-  function begin(remaining) {
-    deadline = Date.now() + remaining * 1000; show("vSession"); drawQR(); render({ status: "waiting", files: [] });
-    stopAll(); poll(); pollT = setInterval(poll, 2000); tickT = setInterval(tick, 500);
-  }
-  function tick() {
-    var s = Math.max(0, Math.round((deadline - Date.now()) / 1000)); $("timer").textContent = QR.clock(s);
-    if (s <= 0 && rt) end("시간이 끝났어요", "30분이 지나 세션이 끝났어요. 받은 사진은 지워졌어요. 새 QR을 만들어 주세요.");
+  function begin() {
+    show("vSession"); drawQR(); render({ status: "waiting", files: [] });
+    stopAll(); poll(); pollT = setInterval(poll, 2000);
   }
 
   $("startBtn").onclick = function () {
     var b = $("startBtn"); b.disabled = true; $("startErr").textContent = "";
     rt = QR.token(); st = QR.token();
     QR.rpc("qr_create", { p_receiver: rt, p_sender: st }).then(function (r) {
-      sessionStorage.setItem(K.rt, rt); sessionStorage.setItem(K.st, st); clearFiles(); begin(r.remaining);
+      sessionStorage.setItem(K.rt, rt); sessionStorage.setItem(K.st, st); clearFiles(); begin();
     }).catch(function (e) { rt = st = null; $("startErr").textContent = e.message; }).then(function () { b.disabled = false; });
   };
   $("againBtn").onclick = function () { show("vStart"); };
@@ -52,7 +48,7 @@
     QR.rpc("qr_list", { p_receiver: rt }).then(function (d) {
       busy = false; if (!rt) return;
       if (d.status === "gone") return end("세션이 끝났어요", "이 QR은 종료되었거나 만료되었어요. 새 QR을 만들어 주세요.");
-      deadline = Date.now() + d.remaining * 1000; render(d); fetchNew(d.files);
+      render(d); fetchNew(d.files);
     }).catch(function (e) {
       busy = false; if (e.code === "QR_NOTFOUND") end("세션을 찾을 수 없어요", "새 QR을 만들어 주세요.");
     });
@@ -161,7 +157,7 @@
   if (rt && st) {
     QR.rpc("qr_list", { p_receiver: rt }).then(function (d) {
       if (d.status === "gone") return end("세션이 끝났어요", "이 QR은 종료되었거나 만료되었어요. 새 QR을 만들어 주세요.");
-      begin(d.remaining);
+      begin();
     }).catch(function () { rt = st = null; sessionStorage.clear(); show("vStart"); });
   } else show("vStart");
 })();
