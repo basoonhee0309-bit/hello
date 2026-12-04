@@ -18,6 +18,11 @@
     <button id="startBtn" class="btn big">✨ 사진 받기</button>
     <p id="startErr" class="bad small"></p>
     <p class="small">사진은 세션을 종료하거나 이 화면을 닫고 1시간이 지나면 지워져요.</p>
+    <hr style="border:0;border-top:2px dashed #f8c8dc;margin:16px 0">
+    <h3 style="margin:0 0 6px">🔑 관리자 로그인</h3>
+    <p class="small">어느 기기에서든 로그인하면 같은 고정 QR로 사진을 받고, 받은 사진도 함께 볼 수 있어요. (만료 없음)</p>
+    <div class="linkbox"><input id="adminPw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password"><button id="adminBtn" class="btn soft">로그인</button></div>
+    <p id="adminErr" class="bad small"></p>
   </section>
 
   <section id="vSession" class="hide">
@@ -29,6 +34,7 @@
       <div class="linkbox"><input id="linkInput" readonly><button id="copyBtn" class="btn soft">링크 복사</button></div>
             <div class="row" style="justify-content:center;margin-top:10px">
         <button id="closeBtn" class="btn warn">세션 종료</button>
+        <button id="logoutBtn" class="btn soft hide">로그아웃</button>
       </div>
     </div>
 

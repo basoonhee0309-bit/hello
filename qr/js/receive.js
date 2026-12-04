@@ -1,15 +1,17 @@
 /* B(받는 사람) 화면 */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var K = { rt: "qr.rt", st: "qr.st" };
-  var rt = sessionStorage.getItem(K.rt), st = sessionStorage.getItem(K.st);
+  var K = { rt: "qr.rt", st: "qr.st", adm: "qr.admin" };
+  var admin = localStorage.getItem(K.adm) === "1";
+  var store = admin ? localStorage : sessionStorage;
+  var rt = store.getItem(K.rt), st = store.getItem(K.st);
   var pollT = null, tickT = null, files = {}, busy = false, queue = [], loading = false, lastStatus = "";
 
   function show(v) { ["vStart", "vSession", "vEnd"].forEach(function (x) { $(x).classList.toggle("hide", x !== v); }); }
   function stopAll() { clearInterval(pollT); clearInterval(tickT); pollT = tickT = null; }
   function clearFiles() { Object.keys(files).forEach(function (k) { if (files[k].url) URL.revokeObjectURL(files[k].url); }); files = {}; queue = []; $("grid").innerHTML = ""; }
   function end(title, msg) {
-    stopAll(); clearFiles(); sessionStorage.removeItem(K.rt); sessionStorage.removeItem(K.st); rt = st = null;
+    stopAll(); clearFiles(); [sessionStorage, localStorage].forEach(function (x) { x.removeItem(K.rt); x.removeItem(K.st); }); localStorage.removeItem(K.adm); admin = false; store = sessionStorage; rt = st = null;
     $("endTitle").textContent = title; $("endMsg").textContent = msg; show("vEnd");
   }
 
@@ -20,7 +22,8 @@
   }
 
   function begin() {
-    show("vSession"); drawQR(); render({ status: "waiting", files: [] });
+    show("vSession"); $("closeBtn").textContent = admin ? "사진 모두 삭제" : "세션 종료"; $("logoutBtn").classList.toggle("hide", !admin);
+    if (admin) $("closeBtn").classList.add("hide"); drawQR(); render({ status: "waiting", files: [] });
     stopAll(); poll(); pollT = setInterval(poll, 2000);
   }
 
@@ -31,6 +34,18 @@
       sessionStorage.setItem(K.rt, rt); sessionStorage.setItem(K.st, st); clearFiles(); begin();
     }).catch(function (e) { rt = st = null; $("startErr").textContent = e.message; }).then(function () { b.disabled = false; });
   };
+  $("adminBtn").onclick = function () {
+    var b = $("adminBtn"); b.disabled = true; $("adminErr").textContent = "";
+    QR.rpc("qr_admin_login", { p_pw: $("adminPw").value }).then(function (r) {
+      if (!r.ok) { $("adminErr").textContent = "비밀번호가 맞지 않아요."; return; }
+      sessionStorage.removeItem(K.rt); sessionStorage.removeItem(K.st);
+      rt = r.rt; st = r.st; admin = true; store = localStorage;
+      localStorage.setItem(K.adm, "1"); localStorage.setItem(K.rt, rt); localStorage.setItem(K.st, st);
+      $("adminPw").value = ""; clearFiles(); begin();
+    }).catch(function (e) { $("adminErr").textContent = e.message; }).then(function () { b.disabled = false; });
+  };
+  $("adminPw").onkeydown = function (e) { if (e.key === "Enter") $("adminBtn").click(); };
+  $("logoutBtn").onclick = function () { stopAll(); clearFiles(); [sessionStorage, localStorage].forEach(function (x) { x.removeItem(K.rt); x.removeItem(K.st); }); localStorage.removeItem(K.adm); admin = false; store = sessionStorage; rt = st = null; show("vStart"); };
   $("againBtn").onclick = function () { show("vStart"); };
   $("copyBtn").onclick = function () {
     var done = function () { $("copyBtn").textContent = "복사됨 ✓"; setTimeout(function () { $("copyBtn").textContent = "링크 복사"; }, 1500); };
