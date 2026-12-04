@@ -8,7 +8,11 @@
   function view(v) { ["vLoading", "vError", "vMain"].forEach(function (x) { $(x).classList.toggle("hide", x !== v); }); }
   function fail(msg) { gone = true; clearInterval(pollT); abortAll(); $("errMsg").textContent = msg; view("vError"); }
 
-  function showNum(r) { if (r && r.num) { $("myNum").innerHTML = "나는 <b>" + r.num + "번</b> 💗 (받는 분께 번호를 알려주세요)"; $("myNum").classList.remove("hide"); } }
+  var savedName = localStorage.getItem("qr.name") || ""; $("nameInput").value = savedName;
+  function pushName() { var v = $("nameInput").value.trim(); localStorage.setItem("qr.name", v); return QR.rpc("qr_set_name", { p_sender: tok, p_client: cid, p_name: v }).catch(function () {}); }
+  $("nameInput").onchange = pushName;
+  function showNum(r) {
+    if (r && !r.name && savedName) { pushName(); savedName = ""; } if (r && r.num) { $("myNum").innerHTML = "나는 <b>" + r.num + "번</b> 💗 (받는 분께 번호를 알려주세요)"; $("myNum").classList.remove("hide"); } }
 
   if (!/^[0-9a-f]{32,64}$/.test(tok)) fail("잘못된 링크예요. 받는 사람에게 새 QR을 요청해 주세요.");
   else QR.rpc("qr_info", { p_sender: tok, p_client: cid }).then(function (r) {
@@ -83,6 +87,9 @@
     if (!items.length || (!todo.length && !items.some(function (i) { return i.state === "rejected"; }))) { $("sendMsg").textContent = "사진을 먼저 선택해 주세요 🌸"; return; }
     if (!todo.length) { $("sendMsg").textContent = "보낼 수 있는 사진이 없어요. 제외 표시된 사진을 빼 주세요."; return; }
     $("sendMsg").textContent = ""; sending = true; cancelled = false; render();
+    pushName().then(function () { runQueue(todo); });
+  };
+  function runQueue(todo) {
     var q = todo.slice(), worker = function () {
       if (!q.length || cancelled || gone) return Promise.resolve();
       return sendOne(q.shift()).then(worker);
@@ -92,6 +99,6 @@
       var bad = items.filter(function (i) { return i.state === "failed"; }).length, ok = items.filter(function (i) { return i.state === "done"; }).length;
       $("sendMsg").textContent = bad ? ok + "장 보냈고 " + bad + "장은 실패했어요. 다시 시도할 수 있어요." : "🎉 " + ok + "장을 모두 보냈어요!";
     });
-  };
+ }
   $("cancelBtn").onclick = function () { cancelled = true; abortAll(); };
 })();

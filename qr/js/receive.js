@@ -91,7 +91,7 @@
     if (!el) { el = document.createElement("div"); el.className = "ph"; el.id = "f" + f.id; $("grid").appendChild(el); }
     var st2 = f.status === "failed" ? '<span class="bad">전송 실패</span>' : o.blob ? QR.size(f.size) : f.status === "pending" ? "도착 중… " + Math.round(f.got * 100 / f.chunks) + "%" : "받아오는 중… " + Math.round(o.pct * 100) + "%";
     var thumb = o.url ? 'style="background-image:url(\'' + o.url + '\')"' : "";
-    el.innerHTML = '<div class="img" ' + thumb + ">" + (o.url ? "" : f.status === "failed" ? "💔" : "🌸") + '</div><div class="nm" title="' + QR.esc(f.name) + '">' + (f.num ? "<b>[" + f.num + "번]</b> " : "") + QR.esc(f.name) + '</div><div class="meta">' + st2 + "</div>" +
+    el.innerHTML = '<div class="img" ' + thumb + ">" + (o.url ? "" : f.status === "failed" ? "💔" : "🌸") + '</div><div class="nm" title="' + QR.esc(f.name) + '">' + (f.num ? "<b>[" + f.num + "번" + (f.who ? " " + QR.esc(f.who) : "") + "]</b> " : "") + QR.esc(f.name) + '</div><div class="meta">' + st2 + "</div>" +
       (o.blob || f.status === "failed" ? '<div class="acts">' + (o.blob ? '<button class="btn" data-dl="' + f.id + '">저장</button>' : "") + '<button class="btn warn" data-del="' + f.id + '">삭제</button></div>' : "");
   }
 
