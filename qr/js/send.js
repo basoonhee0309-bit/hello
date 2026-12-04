@@ -8,7 +8,7 @@
   function view(v) { ["vLoading", "vError", "vMain"].forEach(function (x) { $(x).classList.toggle("hide", x !== v); }); }
   function fail(msg) { gone = true; clearInterval(pollT); abortAll(); $("errMsg").textContent = msg; view("vError"); }
 
-  if (!/^[0-9a-f]{32}$/.test(tok)) fail("잘못된 링크예요. 받는 사람에게 새 QR을 요청해 주세요.");
+  if (!/^[0-9a-f]{32,64}$/.test(tok)) fail("잘못된 링크예요. 받는 사람에게 새 QR을 요청해 주세요.");
   else QR.rpc("qr_info", { p_sender: tok, p_client: cid }).then(function (r) {
     view("vMain"); render();
     pollT = setInterval(function () { QR.rpc("qr_info", { p_sender: tok, p_client: cid }).catch(function (e) { if (e.code !== "NET") fail(e.code === "QR_GONE" ? "받는 사람이 세션을 닫았거나 시간이 끝났어요. 새 QR을 요청해 주세요." : e.message); }); }, 8000);
