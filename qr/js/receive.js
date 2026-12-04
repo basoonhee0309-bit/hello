@@ -86,12 +86,14 @@
     $("delAllBtn").disabled = list.length === 0;
   }
 
+  function label(f) { return f.who ? (f.num ? f.num + "번 " : "") + f.who : f.num ? f.num + "번" : f.name; }
+  function dlName(f) { var e = /\.[^.\/\\]+$/.exec(f.name); return label(f).replace(/[\/\\:*?"<>|]/g, "_") + (e ? e[0] : ""); }
   function draw(o) {
     var f = o.meta, el = $("f" + f.id);
     if (!el) { el = document.createElement("div"); el.className = "ph"; el.id = "f" + f.id; $("grid").appendChild(el); }
     var st2 = f.status === "failed" ? '<span class="bad">전송 실패</span>' : o.blob ? QR.size(f.size) : f.status === "pending" ? "도착 중… " + Math.round(f.got * 100 / f.chunks) + "%" : "받아오는 중… " + Math.round(o.pct * 100) + "%";
     var thumb = o.url ? 'style="background-image:url(\'' + o.url + '\')"' : "";
-    el.innerHTML = '<div class="img" ' + thumb + ">" + (o.url ? "" : f.status === "failed" ? "💔" : "🌸") + '</div><div class="nm" title="' + QR.esc(f.name) + '">' + (f.num ? "<b>[" + f.num + "번" + (f.who ? " " + QR.esc(f.who) : "") + "]</b> " : "") + QR.esc(f.name) + '</div><div class="meta">' + st2 + "</div>" +
+    el.innerHTML = '<div class="img" ' + thumb + ">" + (o.url ? "" : f.status === "failed" ? "💔" : "🌸") + '</div><div class="nm" title="' + QR.esc(label(f)) + '">' + QR.esc(label(f)) + '</div><div class="meta">' + st2 + "</div>" +
       (o.blob || f.status === "failed" ? '<div class="acts">' + (o.blob ? '<button class="btn" data-dl="' + f.id + '">저장</button>' : "") + '<button class="btn warn" data-del="' + f.id + '">삭제</button></div>' : "");
   }
 
@@ -125,7 +127,7 @@
   }
   $("grid").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.dl) { var o = files[b.dataset.dl]; if (o && o.blob) save(o.blob, o.meta.name); }
+    if (b.dataset.dl) { var o = files[b.dataset.dl]; if (o && o.blob) save(o.blob, dlName(o.meta)); }
     else if (b.dataset.del) {
       var id = b.dataset.del; if (!confirm("이 사진을 삭제할까요?")) return;
       QR.rpc("qr_delete_file", { p_receiver: rt, p_file: id }).then(function () { poll(); }, function (er) { alert(er.message); });
@@ -159,11 +161,11 @@
   $("zipBtn").onclick = function () {
     var ready = Object.keys(files).map(function (k) { return files[k]; }).filter(function (o) { return o.blob; });
     if (!ready.length) return;
-    if (ready.length === 1) return save(ready[0].blob, ready[0].meta.name);
+    if (ready.length === 1) return save(ready[0].blob, dlName(ready[0].meta));
     var b = $("zipBtn"); b.disabled = true; var used = {};
     Promise.all(ready.map(function (o) {
       return o.blob.arrayBuffer().then(function (ab) {
-        var nm = o.meta.name.replace(/[\/\\]/g, "_"), m = /^(.*?)(\.[^.]*)?$/.exec(nm), n = used[nm] = (used[nm] || 0) + 1;
+        var nm = dlName(o.meta), m = /^(.*?)(\.[^.]*)?$/.exec(nm), n = used[nm] = (used[nm] || 0) + 1;
         return { name: n > 1 ? m[1] + " (" + n + ")" + (m[2] || "") : nm, data: new Uint8Array(ab) };
       });
     })).then(function (items) { save(zip(items), "photos.zip"); }).catch(function () { alert("묶는 중 문제가 생겼어요. 사진을 하나씩 저장해 주세요."); }).then(function () { b.disabled = false; });
