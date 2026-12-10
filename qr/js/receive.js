@@ -86,7 +86,8 @@
     $("delAllBtn").disabled = list.length === 0;
   }
 
-  function label(f) { return f.who ? (f.num ? f.num + "번 " : "") + f.who : f.num ? f.num + "번" : f.name; }
+  function parseWho(w) { var m = /^([12])\|(.*)$/.exec(w || ""); return m ? { s: m[1], n: m[2] } : { s: "", n: w || "" }; }
+  function label(f) { var w = parseWho(f.who), st = w.s === "1" ? "캐릭터" : w.s === "2" ? "실사화" : "", base = w.n ? (f.num ? f.num + "번 " : "") + w.n : f.num ? f.num + "번" : f.name; return st ? base + " [" + st + "]" : base; }
   function dlName(f) { var e = /\.[^.\/\\]+$/.exec(f.name); return label(f).replace(/[\/\\:*?"<>|]/g, "_") + (e ? e[0] : ""); }
   function draw(o) {
     var f = o.meta, el = $("f" + f.id);

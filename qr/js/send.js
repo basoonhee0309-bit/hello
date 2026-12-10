@@ -9,10 +9,14 @@
   function fail(msg) { gone = true; clearInterval(pollT); abortAll(); $("errMsg").textContent = msg; view("vError"); }
 
   var savedName = localStorage.getItem("qr.name") || ""; $("nameInput").value = savedName;
-  function pushName() { var v = $("nameInput").value.trim(); localStorage.setItem("qr.name", v); return QR.rpc("qr_set_name", { p_sender: tok, p_client: cid, p_name: v }).catch(function () {}); }
+  var style = localStorage.getItem("qr.style") === "2" ? "2" : "1";
+  function paintStyle() { document.querySelectorAll("[data-style]").forEach(function (b) { b.classList.toggle("on", b.dataset.style === style); }); }
+  document.querySelectorAll("[data-style]").forEach(function (b) { b.onclick = function () { style = b.dataset.style; localStorage.setItem("qr.style", style); paintStyle(); pushName(); }; });
+  paintStyle();
+  function pushName() { var v = $("nameInput").value.trim(); localStorage.setItem("qr.name", v); return QR.rpc("qr_set_name", { p_sender: tok, p_client: cid, p_name: style + "|" + v }).catch(function () {}); }
   $("nameInput").onchange = pushName;
   function showNum(r) {
-    if (r && !r.name && savedName) { pushName(); savedName = ""; } if (r && r.num) { $("myNum").innerHTML = "<span class='numlbl'>내 번호</span><span class='numbig'>" + r.num + "번</span><span class='numhint'>받는 분께 이 번호를 알려주세요 💗</span>"; $("myNum").classList.remove("hide"); } }
+    if (r && !r.name) { pushName(); } if (r && r.num) { $("myNum").innerHTML = "<span class='numlbl'>내 번호</span><span class='numbig'>" + r.num + "번</span><span class='numhint'>받는 분께 이 번호를 알려주세요 💗</span>"; $("myNum").classList.remove("hide"); } }
 
   if (!/^[0-9a-f]{32,64}$/.test(tok)) fail("잘못된 링크예요. 받는 사람에게 새 QR을 요청해 주세요.");
   else QR.rpc("qr_info", { p_sender: tok, p_client: cid }).then(function (r) {
